@@ -1,700 +1,837 @@
-
+<!doctype html>
 <!DOCTYPE html>
 <html lang="hu">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d10">
-  <title>APEX — F1 Tipp 2027</title>
-
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b0d10;
-      --surface: #12151a;
-      --surface-2: #191d24;
-      --border: #292e37;
-      --text: #f5f6f8;
-      --muted: #929aa7;
-      --accent: #e10600;
-      --accent-text: #ffffff;
-      --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
-      --radius: 16px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(ellipse at 50% -20%, var(--accent-soft), transparent 55%),
-        var(--bg);
-      color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system,
-        BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      transition: background .3s ease;
-    }
-
-    button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    button:focus-visible, input:focus-visible, select:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-    }
-
-    .shell { max-width: 1160px; margin: auto; padding: 0 28px 48px; }
-
-    header {
-      min-height: 82px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .brand-mark {
-      width: 42px; height: 42px; border-radius: 12px;
-      display: grid; place-items: center;
-      background: var(--accent); color: var(--accent-text);
-      font-size: 21px; font-weight: 900; font-style: italic;
-      transition: background .25s ease, color .25s ease;
-    }
-    .brand-name { font-size: 17px; font-weight: 850; letter-spacing: -.7px; }
-    .brand-sub { color: var(--muted); font-size: 10px; letter-spacing: 1.8px; }
-
-    .top-right { display: flex; align-items: center; gap: 12px; }
-    .season-pill {
-      padding: 7px 10px; border: 1px solid var(--border);
-      border-radius: 7px; color: var(--muted); font-size: 11px;
-      letter-spacing: 1px;
-    }
-    .avatar-small {
-      width: 36px; height: 36px; border-radius: 50%;
-      object-fit: cover; border: 1px solid var(--border);
-    }
-
-    .hero { padding: 68px 0 42px; max-width: 790px; }
-    .eyebrow {
-      display: flex; align-items: center; gap: 10px;
-      color: var(--accent); font-size: 11px; font-weight: 800;
-      letter-spacing: 2px; text-transform: uppercase;
-    }
-    .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--accent); }
-    h1 {
-      margin: 18px 0 16px; font-size: clamp(42px, 7vw, 76px);
-      line-height: .99; letter-spacing: -4px; font-weight: 850;
-    }
-    h1 span { color: var(--accent); }
-    .hero-copy { max-width: 520px; color: var(--muted); font-size: 16px; line-height: 1.8; }
-
-    .layout {
-      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr);
-      gap: 18px; align-items: start;
-    }
-
-    .card {
-      border: 1px solid var(--border); border-radius: var(--radius);
-      background: rgba(18, 21, 26, .92); overflow: hidden;
-    }
-    .card-head {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; padding: 20px 22px; border-bottom: 1px solid var(--border);
-    }
-    .card-title { font-size: 14px; font-weight: 750; }
-    .card-kicker { margin-top: 3px; color: var(--muted); font-size: 11px; }
-    .card-body { padding: 22px; }
-
-    .status-dot {
-      display: inline-block; width: 7px; height: 7px; margin-right: 7px;
-      border-radius: 50%; background: #54d69b;
-      box-shadow: 0 0 12px #54d69b66;
-    }
-
-    .google-btn, .primary-btn, .secondary-btn {
-      width: 100%; min-height: 49px; padding: 13px 16px;
-      border-radius: 10px; font-weight: 750;
-      transition: transform .15s ease, background .2s ease, border-color .2s ease;
-    }
-    .google-btn:hover, .primary-btn:hover, .secondary-btn:hover { transform: translateY(-1px); }
-    .google-btn {
-      display: flex; align-items: center; justify-content: center; gap: 12px;
-      background: #f5f6f8; color: #17191d; border: 1px solid #f5f6f8;
-    }
-    .google-g { font-size: 20px; font-weight: 900; color: #4285f4; }
-    .primary-btn {
-      background: var(--accent); color: var(--accent-text); border: 1px solid var(--accent);
-    }
-    .secondary-btn {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-    }
-    button:disabled { opacity: .6; cursor: wait; transform: none; }
-
-    .status { min-height: 22px; margin-top: 14px; color: var(--muted); font-size: 12px; }
-    .status.error { color: #ff827e; }
-    .fine-print { margin: 18px 0 0; text-align: center; color: var(--muted); font-size: 11px; }
-
-    .feature-list { display: grid; gap: 0; }
-    .feature {
-      display: flex; gap: 14px; padding: 17px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .feature:last-child { border-bottom: 0; padding-bottom: 0; }
-    .feature-icon {
-      flex: 0 0 38px; height: 38px; display: grid; place-items: center;
-      border: 1px solid var(--border); background: var(--surface-2);
-      border-radius: 10px; font-size: 17px;
-    }
-    .feature-name { font-weight: 700; }
-    .feature-copy { color: var(--muted); font-size: 12px; margin-top: 3px; }
-
-    .profile-top { display: flex; align-items: center; gap: 16px; }
-    .profile-avatar {
-      width: 66px; height: 66px; border-radius: 50%;
-      object-fit: cover; border: 2px solid var(--accent);
-      background: var(--surface-2);
-    }
-    .profile-name { font-size: 20px; font-weight: 800; letter-spacing: -.5px; }
-    .profile-email { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-    .member-tag {
-      display: inline-block; margin-top: 7px; padding: 4px 7px;
-      border-radius: 5px; background: var(--accent-soft);
-      color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: 1px;
-    }
-
-    .field { margin-top: 22px; }
-    .field label {
-      display: block; margin-bottom: 8px; font-size: 12px;
-      font-weight: 750; color: #d7dbe2;
-    }
-    .field input, .field select {
-      width: 100%; min-height: 46px; padding: 12px 13px;
-      background: #0d1014; color: var(--text);
-      border: 1px solid var(--border); border-radius: 9px;
-    }
-    .field input::placeholder { color: #646d79; }
-    .field-help { color: var(--muted); font-size: 11px; margin-top: 7px; }
-
-    .theme-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .theme-option {
-      display: flex; align-items: center; gap: 10px; padding: 12px;
-      background: #0d1014; border: 1px solid var(--border);
-      border-radius: 10px; text-align: left; color: var(--text);
-    }
-    .theme-option.active { border-color: var(--accent); background: var(--accent-soft); }
-    .swatch { width: 19px; height: 19px; flex: 0 0 19px; border-radius: 6px; }
-    .theme-label { font-size: 12px; font-weight: 750; }
-    .theme-description { font-size: 10px; color: var(--muted); }
-
-    .team-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
-    }
-    .team-option {
-      min-width: 0; display: flex; align-items: center; gap: 10px;
-      padding: 12px 10px; background: #0d1014;
-      color: var(--text); border: 1px solid var(--border); border-radius: 10px;
-      text-align: left; transition: border-color .2s ease, background .2s ease;
-    }
-    .team-option:hover { border-color: #646d79; }
-    .team-option.active { border-color: var(--team-color); background: color-mix(in srgb, var(--team-color) 11%, #0d1014); }
-    .team-swatch { width: 4px; height: 28px; border-radius: 4px; background: var(--team-color); flex: 0 0 4px; }
-    .team-name { font-size: 12px; font-weight: 750; }
-    .team-sub { font-size: 10px; color: var(--muted); }
-
-    .settings-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
-    .settings-actions button { margin: 0; min-height: 44px; padding: 10px; font-size: 12px; }
-    .save-note { min-height: 18px; margin-top: 12px; color: var(--muted); font-size: 11px; }
-
-    .bottom-note {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding-top: 30px; color: #626b78; font-size: 10px;
-      letter-spacing: 1px; text-transform: uppercase;
-    }
-    .hidden { display: none !important; }
-
-    @media (max-width: 760px) {
-      .shell { padding: 0 17px 32px; }
-      header { min-height: 70px; }
-      .season-pill { display: none; }
-      .hero { padding: 48px 0 30px; }
-      h1 { letter-spacing: -2.5px; }
-      .hero-copy { font-size: 14px; }
-      .layout { grid-template-columns: 1fr; }
-      .card-head { padding: 17px; }
-      .card-body { padding: 17px; }
-      .bottom-note { flex-wrap: wrap; }
-    }
-
-    @media (max-width: 370px) {
-      .team-grid { grid-template-columns: 1fr; }
-      .theme-options { grid-template-columns: 1fr; }
-      .brand-name { font-size: 15px; }
-      .brand-sub { font-size: 9px; letter-spacing: 1px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: .01ms !important; }
-    }
-  </style>
-</head>
-
-<body>
-  <div class="shell">
-    <header>
-      <div class="brand">
-        <div class="brand-mark">A</div>
-        <div>
-          <div class="brand-name">APEX <span style="color:var(--accent)">/</span> F1 TIPP</div>
-          <div class="brand-sub">THE 2027 SEASON</div>
-        </div>
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="#050a0e" name="theme-color"/>
+  <title>
+   APEX &mdash; F1 Tipp 2026
+  </title>
+  <link href="./styles.css?v=20261208-auth01" rel="stylesheet"/>
+  <meta content="APEX F1 Tipp 2026 &ndash; versenyadatok, id&odblac;j&aacute;r&aacute;s &eacute;s profil." name="description"/>
+   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"/>
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"/>
+  <link rel="manifest" href="./site.webmanifest"/>
+ </head>
+ <body>
+  <div class="app">
+   <aside class="sidebar">
+    <div class="brand">
+     <div class="brand-logo">
+      <span class="brand-mark">
+       ▰
+      </span>
+      APEX
+     </div>
+     <div class="brand-sub">
+      F1 TIPP 2026
+     </div>
+    </div>
+    <div class="season">
+     2026 SZEZON
+     <span>
+      ⌄
+     </span>
+    </div>
+    <nav aria-label="F&odblac; navig&aacute;ci&oacute;" class="nav">
+     <button class="active" data-nav="home">
+      <span>
+       ⌂
+      </span>
+      Kezd&odblac;lap
+     </button>
+     <button data-nav="tips">
+      <span>
+       ☑
+      </span>
+      Tippj&aacute;t&eacute;k
+     </button>
+     <button data-nav="ranking">
+      <span>
+       ♙
+      </span>
+      Ranglista
+     </button>
+     <button data-nav="calendar">
+      <span>
+       ▦
+      </span>
+      Napt&aacute;r
+     </button>
+     <button data-nav="teams">
+      <span>
+       ♧
+      </span>
+      Csapatok
+     </button>
+     <button data-nav="news">
+      <span>
+       ▤
+      </span>
+      H&iacute;rek
+     </button>
+     <button data-nav="stats">
+      <span>
+       ▥
+      </span>
+      Statisztik&aacute;k
+     </button>
+     <div class="divider">
+     </div>
+     <button data-nav="rules">
+      <span>
+       ⓘ
+      </span>
+      Szab&aacute;lyok
+     </button>
+     <button data-nav="profile" id="profileNavButton">
+      <span>♙</span>
+      Fi&oacute;kom
+     </button>
+    </nav>
+    <div class="sidebar-bottom">
+     BUILT FOR THE GRID
+     <br/>
+     UNOFFICIAL FAN PROJECT
+    </div>
+   </aside>
+   <div class="main">
+    <header class="topbar">
+     <div class="countdown-label">
+      K&ouml;vetkez&odblac; futamig
+     </div>
+     <div class="countdown">
+      <div class="count">
+       <strong id="days">
+        &mdash;
+       </strong>
+       <small>
+        NAP
+       </small>
       </div>
-      <div class="top-right">
-        <div class="season-pill">SEASON 2027</div>
-        <img id="headerAvatar" class="avatar-small hidden" alt="Profilkép">
+      <div class="count">
+       <strong id="hours">
+        &mdash;
+       </strong>
+       <small>
+        &Oacute;RA
+       </small>
       </div>
+      <div class="count">
+       <strong id="minutes">
+        &mdash;
+       </strong>
+       <small>
+        PERC
+       </small>
+      </div>
+      <div class="count">
+       <strong id="seconds">
+        &mdash;
+       </strong>
+       <small>
+        MP
+       </small>
+      </div>
+     </div>
+     <span class="top-icon">
+      ♧
+     </span>
+     <div class="user-chip">
+      <img alt="Profilk&eacute;p" class="avatar" id="headerAvatar" role="button" tabindex="0" title="Saját profil"/>
+      <div>
+       <strong id="headerName">
+        Vend&eacute;g
+       </strong>
+       <small id="headerTeam">
+        Jelentkezz be
+       </small>
+      </div>
+      <button class="secondary" id="loginOpen" style="padding:7px 10px;font-size:11px">
+       Bel&eacute;p&eacute;s
+      </button>
+      <button class="secondary hidden" id="logoutButton" style="padding:7px 10px;font-size:11px">
+       Kil&eacute;p&eacute;s
+      </button>
+     </div>
     </header>
-
-    <main>
-      <section class="hero">
-        <div class="eyebrow">Your season starts here</div>
-        <h1>Think faster.<br><span>Tip smarter.</span></h1>
-        <p class="hero-copy">
-          Minden futam egy új lehetőség. Építsd fel a saját profilodat,
-          válaszd ki a csapatodat, és készülj a 2027-es szezonra.
-        </p>
-      </section>
-
-      <div class="layout">
-        <section class="card" id="loginCard">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Belépés a paddockba</div>
-              <div class="card-kicker">A következő szezon a rajtrácson kezdődik.</div>
-            </div>
-            <span style="font-size:22px" aria-hidden="true">↗</span>
-          </div>
-          <div class="card-body">
-            <button class="google-btn" id="loginButton">
-              <span class="google-g">G</span>
-              Folytatás Google-fiókkal
-            </button>
-            <div id="loginStatus" class="status" role="status">
-              Biztonságos bejelentkezés Google-fiókkal.
-            </div>
-            <p class="fine-print">Nincs külön jelszó. Bármikor kijelentkezhetsz.</p>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">A te versenyed. A te szabályaid.</div>
-              <div class="card-kicker">A profilod alapjai</div>
-            </div>
-          </div>
-          <div class="card-body feature-list">
-            <div class="feature">
-              <div class="feature-icon">◉</div>
-              <div>
-                <div class="feature-name">Saját versenyzői profil</div>
-                <div class="feature-copy">Név, profilkép és egyedi megjelenés.</div>
-              </div>
-            </div>
-            <div class="feature">
-              <div class="feature-icon">◈</div>
-              <div>
-                <div class="feature-name">Csapatszínű felület</div>
-                <div class="feature-copy">A kedvenc csapatod színei, vagy a standard piros.</div>
-              </div>
-            </div>
-            <div class="feature">
-              <div class="feature-icon">⌁</div>
-              <div>
-                <div class="feature-name">Készen a rajtra</div>
-                <div class="feature-copy">Később tippek, pontok és ranglisták is érkeznek.</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="card hidden" id="profileCard">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Versenyzői profil</div>
-              <div class="card-kicker">Állítsd be a saját paddock-identitásodat.</div>
-            </div>
-            <span style="color:var(--accent);font-size:11px;font-weight:800">PROFILE</span>
-          </div>
-
-          <div class="card-body">
-            <div class="profile-top">
-              <img id="profileAvatar" class="profile-avatar" alt="Google-profilkép">
-              <div style="min-width:0">
-                <div id="profileName" class="profile-name">Versenyző</div>
-                <div id="profileEmail" class="profile-email"></div>
-                <div class="member-tag">2027 GRID MEMBER</div>
-              </div>
-            </div>
-
-
-
-           <div class="field">
-  <label for="username">Felhasználónév</label>
-  <input
-    id="username"
-    maxlength="20"
-    placeholder="Pl. ApexAron"
-    autocomplete="nickname"
-  >
-  <div class="field-help">
-    Ez a név jelenik meg majd a ranglistán. 3–20 karakter, betűk, számok és aláhúzás.
-  </div>
-</div>
-
-            <div class="field">
-              <label>Kedvenc csapat</label>
-              <div class="team-grid" id="teamGrid"></div>
-            </div>
-
-            <div class="field">
-              <label>Felület színezése</label>
-              <div class="theme-options">
-                <button type="button" class="theme-option" id="teamThemeButton">
-                  <span class="swatch" id="teamThemeSwatch"></span>
-                  <span>
-                    <span class="theme-label" style="display:block">Csapat színei</span>
-                    <span class="theme-description">Személyre szabva</span>
-                  </span>
-                </button>
-                <button type="button" class="theme-option" id="standardThemeButton">
-                  <span class="swatch" style="background:#e10600"></span>
-                  <span>
-                    <span class="theme-label" style="display:block">Standard piros</span>
-                    <span class="theme-description">Az alap APEX-téma</span>
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <div class="settings-actions">
-              <button id="saveProfileButton" class="primary-btn">Beállítások mentése</button>
-              <button id="logoutButton" class="secondary-btn">Kijelentkezés</button>
-            </div>
-            <div id="profileStatus" class="save-note" role="status"></div>
-          </div>
-        </section>
+    <main class="content">
+     <section class="hero">
+      <div class="hero-content">
+       <div>
+        <span class="f1-mark">
+         F1
+        </span>
+        <span class="season-tag">
+         2026
+        </span>
+       </div>
+       <div class="eyebrow">
+        K&Ouml;VETKEZ&Odblac; VERSENY
+       </div>
+       <h1 id="heroTitle">
+        K&Ouml;VETKEZ&Odblac;
+        <br/>
+        NAGYD&Iacute;J
+       </h1>
+       <div class="hero-meta">
+        &target;
+        <span id="heroCircuit">
+         Aut&oacute;dromo Hermanos Rodr&iacute;guez
+        </span>
+       </div>
+       <div class="hero-meta">
+        ▦
+        <span id="heroDate">
+         2027. okt&oacute;ber 29&ndash;31.
+        </span>
+       </div>
+       <div class="hero-actions">
+        <button class="primary" id="heroTipButton">
+         ⚑ Tippjeim megad&aacute;sa　 &rarr;
+        </button>
+       </div>
+       <div class="hero-status" id="heroStatus" aria-hidden="true"></div>
       </div>
-    </main>
+     </section>
+     <section class="cards">
+      <div class="panel track-panel">
+       <div class="panel-head">
+        P&aacute;lyaadatok
+       </div>
+       <div class="panel-body track-layout">
+        <div>
+         <svg aria-label="Mexik&oacute; p&aacute;lyarajz" class="track-svg" viewbox="0 0 260 140">
+          <path d="M30 35 L205 22 Q223 22 214 45 L192 84 Q187 98 171 91 L153 76 L128 70 L112 51 L72 47 L58 59 L37 56 Q18 50 30 35Z M153 76 L151 105 Q148 119 135 112 L112 92 L84 82">
+          </path>
+         </svg>
+         <div class="track-caption" id="trackCaption">
+          Pályarajz betöltése…
+         </div>
+        </div>
+        <div class="track-stats">
+         <div class="stat-row">
+          <span>
+           Hossz
+          </span>
+          <strong id="trackLength">
+           4,304 km
+          </strong>
+         </div>
+         <div class="stat-row">
+          <span>
+           Kanyarok
+          </span>
+          <strong id="trackCorners">
+           17
+          </strong>
+         </div>
+         <div class="stat-row">
+          <span>
+           Versenyt&aacute;v
+          </span>
+          <strong id="raceDistance">
+           305,354 km
+          </strong>
+         </div>
+         <div class="stat-row">
+          <span>K&ouml;r&ouml;k</span>
+          <strong id="trackLaps">&mdash;</strong>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="panel weather-panel">
+       <div class="panel-head">
+        V&aacute;rhat&oacute; id&odblac;j&aacute;r&aacute;s
+       </div>
+       <div class="panel-body">
+        <div class="weather-icon" id="weatherIcon">
+         🌤️
+        </div>
+        <div class="weather-temp" id="weatherTemp">
+         &mdash;&deg;C
+        </div>
+        <div class="weather-summary" id="weatherSummary">
+         A h&eacute;tv&eacute;ge el&odblac;tt v&aacute;lik el&eacute;rhet&odblac;v&eacute;
+        </div>
+        <div class="weather-list">
+         <div>
+          <span>
+           ♧ Csapad&eacute;k
+          </span>
+          <strong id="weatherRain">
+           &mdash;
+          </strong>
+         </div>
+         <div>
+          <span>
+           ♧ Sz&eacute;l
+          </span>
+          <strong id="weatherWind">
+           &mdash;
+          </strong>
+         </div>
+         <div>
+          <span>
+           ♧ P&aacute;ratartalom
+          </span>
+          <strong id="weatherHumidity">
+           &mdash;
+          </strong>
+         </div>
+        </div>
+        <div class="tyre-note" id="weatherSource">
+         Open-Meteo el&odblac;rejelz&eacute;s
+        </div>
+       </div>
+      </div>
+      <div class="panel">
+       <div class="panel-head">
+        P&aacute;lya jellemz&odblac;i
+       </div>
+       <div class="panel-body">
+        <div class="bars">
+         <div class="bar-row">
+          <span>
+           Leszor&iacute;t&oacute;er&odblac;
+          </span>
+          <div class="bar">
+           <i class="on">
+           </i>
+           <i class="on">
+           </i>
+           <i>
+           </i>
+           <i>
+           </i>
+          </div>
+          <em>
+           K&ouml;zepes
+          </em>
+         </div>
+         <div class="bar-row">
+          <span>
+           Gumikop&aacute;s
+          </span>
+          <div class="bar">
+           <i class="on">
+           </i>
+           <i class="on">
+           </i>
+           <i class="on">
+           </i>
+           <i>
+           </i>
+          </div>
+          <em>
+           K&ouml;zepes
+          </em>
+         </div>
+         <div class="bar-row">
+          <span>
+           F&eacute;kt&aacute;vok
+          </span>
+          <div class="bar">
+           <i class="on">
+           </i>
+           <i class="on">
+           </i>
+           <i class="on">
+           </i>
+           <i>
+           </i>
+          </div>
+          <em>
+           Magas
+          </em>
+         </div>
+         <div class="bar-row">
+          <span>
+           Egyenesek
+          </span>
+          <div class="bar">
+           <i class="on">
+           </i>
+           <i class="on">
+           </i>
+           <i>
+           </i>
+           <i>
+           </i>
+          </div>
+          <em>
+           Hossz&uacute;
+          </em>
+         </div>
+        </div>
+        <p class="tyre-note">
+         T&aacute;j&eacute;koztat&oacute; p&aacute;lyaprofil; a jellemz&odblac;k helysz&iacute;nenk&eacute;nt szerkeszthet&odblac;k.
+        </p>
+       </div>
+      </div>
+      <div class="panel tyre-panel">
+       <div class="panel-head">
+        Aktu&aacute;lis h&eacute;tv&eacute;ge gumiv&aacute;laszt&eacute;ka
+        <span style="color:var(--muted);font-size:10px;float:right">
+         PIRELLI
+        </span>
+       </div>
+       <div class="panel-body">
+        <div class="tyres">
+         <div class="tyre hard">
+          <div class="tyre-mark">
+          </div>
+          <strong>
+           HARD
+          </strong>
+          <small id="hardCompound">
+           Hivatalos adat v&aacute;rhat&oacute;
+          </small>
+         </div>
+         <div class="tyre medium">
+          <div class="tyre-mark">
+          </div>
+          <strong>
+           MEDIUM
+          </strong>
+          <small id="mediumCompound">
+           Hivatalos adat v&aacute;rhat&oacute;
+          </small>
+         </div>
+         <div class="tyre soft">
+          <div class="tyre-mark">
+          </div>
+          <strong>
+           SOFT
+          </strong>
+          <small id="softCompound">
+           Hivatalos adat v&aacute;rhat&oacute;
+          </small>
+         </div>
+        </div>
+        <div class="tyre-note" id="tyreSource">
+         A 2026-os versenyh&eacute;tv&eacute;ge hivatalos gumiv&aacute;laszt&eacute;ka bet&ouml;lt&eacute;s alatt.
+        </div>
+       </div>
+      </div>
+     </section>
+     <div class="section-head">
+      <h2>
+       Tippelhet&odblac; kateg&oacute;ri&aacute;k
+      </h2>
+      <p>
+       A tippjeidet a versenyh&eacute;tv&eacute;ge el&odblac;tt b&aacute;rmikor m&oacute;dos&iacute;thatod.
+      </p>
+      <button class="secondary" id="categoryTipButton" style="padding:9px 14px;border-color:var(--red)">
+       Tippjeim megad&aacute;sa　 &rarr;
+      </button>
+     </div>
+     <section class="categories">
+      <button class="category" data-category="winner">
+       <span class="cat-img">
+       </span>
+       <span class="cat-icon">
+        🏆
+       </span>
+       <span class="cat-text">
+        <strong>
+         Futamgy&odblac;ztes
+        </strong>
+        <small>
+         Ki nyeri a k&ouml;vetkez&odblac; nagyd&iacute;jat?
+        </small>
+       </span>
+      </button>
+      <button class="category" data-category="pole">
+       <span class="cat-img">
+       </span>
+       <span class="cat-icon">
+        🏁
+       </span>
+       <span class="cat-text">
+        <strong>
+         Pole poz&iacute;ci&oacute;
+        </strong>
+        <small>
+         Ki szerzi meg a pole-t?
+        </small>
+       </span>
+      </button>
+      <button class="category" data-category="podium">
+       <span class="cat-img">
+       </span>
+       <span class="cat-icon">
+        🥇
+       </span>
+       <span class="cat-text">
+        <strong>
+         Dobog&oacute;sok
+        </strong>
+        <small>
+         Ki lesz a top 3-ban?
+        </small>
+       </span>
+      </button>
+      <button class="category" data-category="fastest">
+       <span class="cat-img">
+       </span>
+       <span class="cat-icon">
+        ⚡
+       </span>
+       <span class="cat-text">
+        <strong>
+         Leggyorsabb k&ouml;r
+        </strong>
+        <small>
+         Ki futja a leggyorsabb k&ouml;rt?
+        </small>
+       </span>
+      </button>
+      <button class="category" data-category="safety">
+       <span class="cat-img">
+       </span>
+       <span class="cat-icon">
+        🚨
+       </span>
+       <span class="cat-text">
+        <strong>
+         Safety Car
+        </strong>
+        <small>
+         Lesz Safety Car a futamon?
+        </small>
+       </span>
+      </button>
+      <button class="category" data-category="special">
+       <span class="cat-img">
+       </span>
+       <span class="cat-icon">
+        🎯
+       </span>
+       <span class="cat-text">
+        <strong>
+         K&uuml;l&ouml;nleges tippek
+        </strong>
+        <small>
+         Tov&aacute;bbi izgalmas tippek&hellip;
+        </small>
+       </span>
+      </button>
+     </section>
+     <section class="lower-grid">
+      <div class="panel">
+       <div class="panel-head">
+        P&aacute;lya statisztik&aacute;k (2026)
+       </div>
+       <div class="mini-stats">
+        <div class="mini-stat">
+         <small>
+          EL&Odblac;Z&Eacute;SEK SZ&Aacute;MA
+         </small>
+         <strong>
+          API
+         </strong>
+         <p>
+          2026-os versenyadatok
+         </p>
+        </div>
+        <div class="mini-stat">
+         <small>
+          SAFETY CAR ES&Eacute;LY
+         </small>
+         <strong>
+          Friss&uuml;l
+         </strong>
+         <p>
+          p&aacute;lyaf&uuml;gg&odblac; profil
+         </p>
+        </div>
+        <div class="mini-stat">
+         <small>
+          GUMIK
+         </small>
+         <strong id="statsTyres">
+          C1&ndash;C5
+         </strong>
+         <p>
+          hivatalos kioszt&aacute;s szerint
+         </p>
+        </div>
+       </div>
+      </div>
+      <div class="panel">
+       <div class="panel-head">
+        P&aacute;lyarekordok
+       </div>
+       <div class="record-grid">
+        <div class="record">
+         <span class="record-icon">
+          ⏱️
+         </span>
+         <small>
+          K&ouml;rrekord
+         </small>
+         <strong id="recordLap">
+          API
+         </strong>
+         <p>
+          p&aacute;lyarekord &ndash; k&eacute;s&odblac;bbi bek&ouml;t&eacute;s
+         </p>
+        </div>
+        <div class="record">
+         <span class="record-icon">
+          🏆
+         </span>
+         <small>
+          Legt&ouml;bb gy&odblac;zelem
+         </small>
+         <strong id="recordWinner">
+          API
+         </strong>
+         <p>
+          legt&ouml;bb gy&odblac;zelem &ndash; k&eacute;s&odblac;bbi bek&ouml;t&eacute;s
+         </p>
+        </div>
+        <div class="record">
+         <span class="record-icon">
+          ⚡
+         </span>
+         <small>
+          Leggyorsabb verseny
+         </small>
+         <strong id="recordRace">
+          API
+         </strong>
+         <p>
+          versenyrekord &ndash; k&eacute;s&odblac;bbi bek&ouml;t&eacute;s
+         </p>
+        </div>
+       </div>
+      </div>
+      <div class="panel">
+       <div class="panel-head">
+        &Eacute;rdekess&eacute;g
+       </div>
+       <div class="interesting" id="interestingFact">
+        ⓘ A Mexik&oacute;i Nagyd&iacute;j 2 285 m&eacute;terrel a tengerszint felett fekszik. A ritk&aacute;bb leveg&odblac; komoly kih&iacute;v&aacute;s a motoroknak &eacute;s az aerodinamik&aacute;nak.
+       </div>
+      </div>
+     </section>
 
-    <footer class="bottom-note">
-      <span>APEX / F1 TIPP 2027</span>
-      <span>Built for the grid.</span>
-      <span>Unofficial fan project</span>
-    </footer>
+
+
+<section id="calendarPage" class="calendar-page hidden">
+  <div class="calendar-heading"><div><div class="eyebrow">APEX / SZEZON ADATOK</div><h1>2026-os szezon naptár</h1><p>Futamok, sprint hétvégék és pályaadatok egy helyen.</p></div><div class="calendar-count" id="calendarCount">Naptár betöltése…</div></div>
+  <div class="calendar-toolbar"><div class="calendar-filters" role="group" aria-label="Események szűrése"><button class="cal-filter active" data-cal-filter="all">Összes futam</button><button class="cal-filter" data-cal-filter="gp">Nagydíjak</button><button class="cal-filter" data-cal-filter="sprint">Sprintek</button></div><div class="calendar-views" role="group" aria-label="Nézet választása"><button class="cal-view active" data-cal-view="list">☷ Lista nézet</button><button class="cal-view" data-cal-view="month">▦ Naptár nézet</button><button class="cal-view" data-cal-view="track">⌁ Pálya nézet</button></div></div>
+  <div class="calendar-next panel" id="calendarNext"><div><span class="status-pill">KÖVETKEZŐ FUTAM</span><h2>Futamadatok betöltése…</h2><p>Az aktuális szezon eseményei töltődnek.</p></div></div>
+  <section class="calendar-view-panel" id="calendarListView"><div class="calendar-section-title"><div><h2>Szezon futamai</h2><p>Válassz egy eseményt a részletes pályaadatokhoz.</p></div><span class="subtle" id="calendarListCount"></span></div><div class="calendar-race-list" id="calendarRaceList"><div class="loading-state">Versenynaptár betöltése…</div></div></section>
+  <section class="calendar-view-panel hidden" id="calendarMonthView"><div class="calendar-section-title month-heading"><button class="secondary" id="calendarPrevMonth" aria-label="Előző hónap">‹</button><div><h2 id="calendarMonthTitle">Március 2026</h2><p>Válassz egy eseményt a napok közül.</p></div><button class="secondary" id="calendarNextMonth" aria-label="Következő hónap">›</button></div><div class="month-legend"><span><i class="legend-dot gp"></i>Nagydíj</span><span><i class="legend-dot sprint"></i>Sprint</span></div><div class="month-grid" id="calendarMonthGrid"></div><div class="month-events" id="calendarMonthEvents"></div></section>
+  <section class="calendar-view-panel hidden" id="calendarTrackView"><div class="calendar-section-title"><div><h2>Pálya felfedező</h2><p>Válassz pályát, és nézd meg a szezonhoz tartozó alapadatokat.</p></div></div><div class="track-layout"><div class="track-picker" id="calendarTrackPicker"></div><article class="track-detail panel" id="calendarTrackDetail"><div class="loading-state">Pályaadatok betöltése…</div></article></div></section>
+</section>
+
+<section id="tipsPage" class="tips-page hidden">
+  <div class="section-head">
+    <div>
+      <h2>Easy mód – Tippjáték</h2>
+      <p>Add meg a tippedet a következő futamra!</p>
+    </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from
-      "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
-    import {
-      getAuth, GoogleAuthProvider, signInWithPopup,
-      setPersistence, browserLocalPersistence,
-      onAuthStateChanged, signOut
-    } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
-    import {
-  getFirestore, doc, getDoc, setDoc
-} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
+  <div class="panel" style="margin-bottom:20px;padding:22px">
+    <label for="tipRaceSelect">Kiválasztott futam</label>
+    <select id="tipRaceSelect" style="width:100%;padding:12px;margin:10px 0;background:#071018;color:white;border:1px solid #2b3d4b;border-radius:8px">
+      <option value="">Futam kiválasztása...</option>
+    </select>
+    <p id="tipRaceInfo">Válassz ki egy futamot a tippek megadásához.</p>
+  </div>
 
-   const firebaseConfig = {
-  apiKey: "AIzaSyBb-ZNy-Nvsjir_ndT1dB_xX4ajZrbTd08",
-  authDomain: "f1-tipp-2027.firebaseapp.com",
-  projectId: "f1-tipp-2027",
-  storageBucket: "f1-tipp-2027.firebasestorage.app",
-  messagingSenderId: "13870451311",
-  appId: "1:13870451311:web:afdf86ca30b8aa01a79b9a"
-};
-    
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
+  <div class="panel" style="padding:22px;margin-bottom:16px">
+    <h3>01 – Pole pozíció</h3>
+    <p>Ki indul az első helyről az időmérő után?</p>
+    <input id="tipPoleDriver" list="tipDriverOptions" autocomplete="off" placeholder="Pilóta neve vagy beceneve…" style="width:100%;box-sizing:border-box;padding:12px;background:#071018;color:white;border:1px solid #2b3d4b;border-radius:8px">
+    <datalist id="tipDriverOptions"></datalist>
+    <small style="display:block;color:var(--muted);margin-top:8px">Írhatsz teljes nevet, vezetéknevet vagy ismert becenevet is.</small>
+  </div>
 
-    const STANDARD_COLOR = "#e10600";
-    const TEAMS = [
-      { id: "ferrari", name: "Ferrari", color: "#E8002D", text: "#FFFFFF", sub: "Scuderia Ferrari" },
-      { id: "mclaren", name: "McLaren", color: "#FF8000", text: "#171717", sub: "McLaren Racing" },
-      { id: "mercedes", name: "Mercedes", color: "#00A19C", text: "#071413", sub: "Mercedes-AMG" },
-      { id: "redbull", name: "Red Bull", color: "#3671C6", text: "#FFFFFF", sub: "Red Bull Racing" },
-      { id: "williams", name: "Williams", color: "#1868DB", text: "#FFFFFF", sub: "Williams Racing" },
-      { id: "astonmartin", name: "Aston Martin", color: "#229971", text: "#061B14", sub: "Aston Martin Aramco" },
-      { id: "alpine", name: "Alpine", color: "#FF87BC", text: "#25101B", sub: "BWT Alpine" },
-      { id: "racingbulls", name: "Racing Bulls", color: "#6692FF", text: "#09132B", sub: "Visa Cash App RB" },
-      { id: "audi", name: "Audi", color: "#E20A17", text: "#FFFFFF", sub: "Audi Revolut F1 Team" },
-      { id: "haas", name: "Haas", color: "#B6BABD", text: "#151719", sub: "Haas F1 Team" }
-    ];
+  <div class="panel" style="padding:22px;margin-bottom:16px">
+    <h3>02 – Pole idő</h3>
+    <p>Milyen idővel szerzi meg a pole pozíciót?</p>
+    <input id="tipPoleTime" type="text" inputmode="decimal" autocomplete="off" placeholder="Például: 1:32.456" aria-describedby="tipPoleTimeHelp" style="width:100%;box-sizing:border-box;padding:12px;background:#071018;color:white;border:1px solid #2b3d4b;border-radius:8px">
+    <small id="tipPoleTimeHelp" style="display:block;color:var(--muted);margin-top:8px">Az időt beírhatod például 132456, 1:32.456 vagy 1.32.456 formában is.</small>
+  </div>
 
-    const $ = id => document.getElementById(id);
-    const loginButton = $("loginButton");
-    const loginCard = $("loginCard");
-    const profileCard = $("profileCard");
-    const loginStatus = $("loginStatus");
-    const profileStatus = $("profileStatus");
-    const teamGrid = $("teamGrid");
+  <div class="panel" style="padding:22px;margin-bottom:20px">
+    <h3>03 – Futamgyőztes</h3>
+    <p>Ki nyeri a vasárnapi futamot?</p>
+    <input id="tipWinnerDriver" list="tipDriverOptions" autocomplete="off" placeholder="Pilóta neve vagy beceneve…" style="width:100%;box-sizing:border-box;padding:12px;background:#071018;color:white;border:1px solid #2b3d4b;border-radius:8px">
+    <small style="display:block;color:var(--muted);margin-top:8px">A rendszer a mentéskor a hivatalos pilótaazonosítót tárolja.</small>
+  </div>
 
-    let currentUser = null;
-    let selectedTeam = "ferrari";
-    let themeMode = "team";
+  <div id="tipReferencePanel" class="panel" style="padding:18px;margin:18px 0" aria-live="polite">
+    <h3 style="margin-top:0">Tavalyi viszonyítási alap</h3>
+    <p id="tipReferenceStatus" style="color:var(--muted)">Válassz futamot a tavalyi időmérő- és pole-idő betöltéséhez.</p>
+    <div id="tipReferenceData" class="cards" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px"></div>
+    <p id="tipPredictionWarning" role="status" style="margin-bottom:0"></p>
+  </div>
+  <button class="primary" id="saveTipsButton">
+    Tippek mentése →
+  </button>
+  <p id="tipsStatus" role="status"></p>
+</section>
 
-    function getTeam(id) {
-      return TEAMS.find(team => team.id === id) || TEAMS[0];
-    }
 
-    function setStatus(element, message, isError = false) {
-      element.textContent = message;
-      element.classList.toggle("error", isError);
-    }
+     
+     
+<section id="groupsPage" class="hidden" style="padding:8px 0 28px">
+  <div class="section-head"><div><h2>F1 Baráti csoportok</h2><p>Hozz létre saját versenyt, vagy csatlakozz egy meghívókóddal.</p></div></div>
+  <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:20px">
+    <div class="panel" style="padding:22px"><h3>Új csoport létrehozása</h3><p>Te leszel a csoport adminisztrátora, és meghívókóddal hívhatod meg a többieket.</p><label for="newGroupName">Csoport neve</label><input id="newGroupName" maxlength="50" placeholder="pl. F1 Barátok Tippverseny" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0 14px;background:#071018;color:white;border:1px solid #2b3d4b;border-radius:8px"><button class="primary" id="createGroupButton">Csoport létrehozása</button></div>
+    <div class="panel" style="padding:22px"><h3>Csatlakozás kóddal</h3><p>Kérd el a csoport adminisztrátorától a meghívókódot.</p><label for="joinGroupCode">Meghívókód</label><input id="joinGroupCode" maxlength="12" placeholder="pl. APEX7K2P" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0 14px;background:#071018;color:white;border:1px solid #2b3d4b;border-radius:8px;text-transform:uppercase"><button class="secondary" id="joinGroupButton">Csatlakozás</button></div>
+  </div>
+  <p id="groupsStatus" role="status" style="margin:12px 0;color:var(--muted)">A csoportok betöltéséhez jelentkezz be.</p>
+  <div id="myGroupsList" class="cards" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>
+</section>
 
-    function applyTheme() {
-      const team = getTeam(selectedTeam);
-      const accent = themeMode === "team" ? team.color : STANDARD_COLOR;
-      const text = themeMode === "team" ? team.text : "#ffffff";
 
-      document.documentElement.style.setProperty("--accent", accent);
-      document.documentElement.style.setProperty("--accent-text", text);
-      $("teamThemeSwatch").style.background = team.color;
+<section id="rankingPage" class="score-page hidden">
+  <div class="section-head">
+    <div><h2>Összesített ranglista</h2><p>A 2026-os szezon eddigi pontjai a lezárt nagydíjak és sprintek alapján.</p></div>
+    <button class="secondary" id="refreshScoresButton">Frissítés ↻</button>
+  </div>
+  <p id="rankingStatus" class="score-status">Ranglista betöltése…</p>
+  <div id="rankingCards" class="score-ranking"></div>
+  <div class="panel score-panel">
+    <div class="score-table-heading"><div><div class="panel-head">Futamonkénti pontok</div><p>Minden futam egy sorban – kattints a részletekhez!</p></div><span class="season-chip">2026-os szezon</span></div>
+    <div class="table-scroll"><table class="score-table"><thead><tr><th>#</th><th>Futam</th><th>Típus</th><th>Áron</th><th>Geri</th><th>Nándi</th><th>Részletek</th></tr></thead><tbody id="eventScoresBody"></tbody></table></div>
+  </div>
+</section>
+<section id="profilePage" class="profile-page hidden">
+  <div class="profile-hero panel">
+    <div class="profile-hero-art"></div>
+    <div class="profile-identity"><div id="profileAvatarLarge" class="helmet-avatar helmet-ferrari" aria-label="Kiválasztott sisak avatár"><span class="helmet-visor"></span></div><div class="profile-identity-text"><span class="season-chip">APEX GRID MEMBER</span><h1 id="profileDisplayName">Versenyző</h1><p id="profileMeta">Jelentkezz be a profilod megtekintéséhez</p><div class="profile-badges" id="profileBadgeRow"><span class="profile-badge">🏁 Újonc</span></div></div></div>
+    <button class="secondary profile-edit-button" id="profileEditButton">Profil szerkesztése</button>
+  </div>
+  <section class="panel account-settings-panel" id="accountSettingsPanel">
+    <div class="account-layout">
+      <nav class="account-side-nav" aria-label="Fiókbeállítások">
+        <div class="account-side-brand"><span class="account-side-mark">A</span><div><strong>FIÓKOM</strong><small>APEX GRID MEMBER</small></div></div>
+        <button type="button" class="account-nav-item active" data-account-jump="accountProfileGroup"><span>◉</span> Alapadatok</button>
+        <button type="button" class="account-nav-item" data-account-jump="accountFavoritesGroup"><span>★</span> Kedvencek</button>
+        <button type="button" class="account-nav-item" data-account-jump="helmetGallerySection"><span>◈</span> Sisakavatár</button>
+        <button type="button" class="account-nav-item" data-account-jump="accountNotificationsGroup"><span>♧</span> Értesítések</button>
+        <button type="button" class="account-nav-item" data-account-jump="accountEmailGroup"><span>✉</span> E-mail beállítások</button>
+        <div class="account-side-foot"><span class="account-live-dot"></span> Profil szinkronizálás<br><small>Firestore-profilodhoz kapcsolva</small></div>
+      </nav>
+      <div class="account-main">
+    <div class="account-settings-heading"><div><span class="eyebrow">FIÓK ÉS SZEMÉLYRE SZABÁS</span><h2>Profil és beállítások</h2><p>Egy helyen kezelheted a profilodat, a kedvenceidet és a későbbi értesítéseidet.</p></div><span class="season-chip">Fiókbeállítások</span></div>
+    <div class="account-settings-grid">
+      <div class="account-setting-group" id="accountProfileGroup"><h3>Alapadatok</h3>
+        <label for="username">Felhasználónév</label><input id="username" class="account-input" placeholder="pl. ApexFan27" maxlength="24" autocomplete="nickname" />
+        <div id="accountFavoritesGroup" class="account-subsection-anchor"></div><label for="teamSelect">Kedvenc csapat</label><select id="teamSelect" class="account-input"><option value="ferrari">Ferrari</option><option value="mclaren">McLaren</option><option value="mercedes">Mercedes</option><option value="redbull">Red Bull</option><option value="williams">Williams</option><option value="astonmartin">Aston Martin</option><option value="alpine">Alpine</option><option value="racingbulls">Racing Bulls</option><option value="audi">Audi</option><option value="haas">Haas</option></select>
+        <label for="driverSelect">Kedvenc pilóta</label><select id="driverSelect" class="account-input"><option value="leclerc">Charles Leclerc</option><option value="hamilton">Lewis Hamilton</option><option value="verstappen">Max Verstappen</option><option value="norris">Lando Norris</option><option value="piastri">Oscar Piastri</option><option value="russell">George Russell</option><option value="antonelli">Andrea Kimi Antonelli</option><option value="alonso">Fernando Alonso</option><option value="stroll">Lance Stroll</option><option value="sainz">Carlos Sainz</option><option value="albon">Alex Albon</option><option value="gasly">Pierre Gasly</option><option value="ocon">Esteban Ocon</option><option value="bearman">Oliver Bearman</option><option value="lawson">Liam Lawson</option><option value="hadjar">Isack Hadjar</option><option value="hulkenberg">Nico Hülkenberg</option><option value="bortoleto">Gabriel Bortoleto</option></select>
+        <label class="account-check"><input id="standardTheme" type="checkbox" /> Standard piros téma (csapatszín helyett)</label>
+      </div>
+      <div class="account-setting-group" id="accountNotificationsGroup"><h3>Értesítések</h3>
+        <p class="account-setting-note">Most elmentjük a preferenciáidat; a tényleges küldést külön szerveroldali lépésben kötjük be.</p>
+        <div id="accountEmailGroup" class="account-subsection-anchor"></div><label class="account-check"><input id="emailNotificationsEnabled" type="checkbox" /> E-mail értesítések engedélyezése</label>
+        <div class="account-nested-options" id="emailNotificationOptions">
+          <label class="account-check"><input id="emailNewsTeam" type="checkbox" /> Hírek a kedvenc csapatomról</label>
+          <label class="account-check"><input id="emailNewsDriver" type="checkbox" /> Hírek a kedvenc pilótámról</label>
+          <label class="account-check"><input id="emailRaceReminders" type="checkbox" /> Futam előtti emlékeztetők</label>
+        </div>
+        <label class="account-check"><input id="pushNotificationsEnabled" type="checkbox" /> Böngészős / telefonos értesítések engedélyezése</label>
+        <div class="account-nested-options" id="pushNotificationOptions">
+          <label class="account-check"><input id="pushNewsTeam" type="checkbox" /> Hírek a kedvenc csapatomról</label>
+          <label class="account-check"><input id="pushNewsDriver" type="checkbox" /> Hírek a kedvenc pilótámról</label>
+          <label class="account-check"><input id="pushRaceReminders" type="checkbox" /> Futam előtti emlékeztetők</label>
+        </div>
+        <p class="account-setting-note">A telefonos push értesítésekhez engedélykérés, push-előfizetés és háttérszolgáltatás is szükséges; a kapcsolók önmagukban még nem küldenek értesítést.</p>
+      </div>
+    </div>
+    <div class="account-settings-actions"><button class="primary" id="saveProfileButton">✓ Beállítások mentése</button><p id="profileStatus" role="status" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </section>
+  <div class="profile-stat-grid"><article class="panel profile-stat"><small>ÖSSZPONTSZÁM</small><strong id="profilePoints">—</strong><span>Szezonpontok</span></article><article class="panel profile-stat"><small>RANGLISTAHELY</small><strong id="profileRank">—</strong><span>Helyezés a játékosok között</span></article><article class="panel profile-stat"><small>TELITALÁLATOK</small><strong id="profileHits">—</strong><span>Helyes tippek</span></article><article class="panel profile-stat"><small>LEGJOBB FUTAM</small><strong id="profileBest">—</strong><span>Egy eseményen szerzett pont</span></article></div>
+  <section class="panel helmet-gallery-panel" id="helmetGallerySection"><div class="gallery-heading"><div><span class="eyebrow">PERSONALIZE YOUR GRID ID</span><h2>Avatárom kiválasztása</h2><p>Válassz ikonikus F1-es sisakok által inspirált avatárt a profilodhoz.</p></div><span class="gallery-note">A sisakok jelenleg stilizált avatár-illusztrációk. A fotóalapú, licencellenőrzött gyűjtemény külön bővíthető.</span></div>
+    <div class="helmet-tabs" id="helmetTabs"><button class="active" data-helmet-filter="all">Összes</button><button data-helmet-filter="classic">Classic Legends <small>1950–1989</small></button><button data-helmet-filter="champion">World Champions <small>Bajnoki szezonok</small></button><button data-helmet-filter="modern">Modern Icons <small>1990–2023</small></button><button data-helmet-filter="current">Aktuális mezőny <small>2024–2026</small></button></div>
+    <div class="helmet-gallery-layout"><div><div class="helmet-search-row"><input id="helmetSearch" type="search" placeholder="Pilóta vagy sisak keresése…"/><select id="helmetYearFilter"><option value="all">Minden korszak</option><option value="classic">1950–1989</option><option value="champion">Világbajnokok</option><option value="modern">1990–2023</option><option value="current">2024–2026</option></select></div><div id="helmetGallery" class="helmet-gallery-grid"></div></div><aside class="helmet-preview panel"><div id="helmetPreviewArt" class="helmet-preview-art helmet-ferrari"><span class="helmet-visor"></span></div><span class="season-chip" id="helmetPreviewTag">BAJNOKI SISAK</span><h3 id="helmetPreviewName">Michael Schumacher · 2000</h3><p id="helmetPreviewMeta">Ferrari · Világbajnoki szezon</p><p id="helmetPreviewDescription">Válassz egy sisakot a galériából az előnézethez.</p><button class="primary" id="saveHelmetButton">✓ Ezt az avatárt választom</button><p class="profile-save-status" id="helmetSaveStatus" role="status"></p></aside></div>
+  </section>
+  <div class="profile-bottom-grid"><section class="panel profile-subpanel"><h2>Játékosadatok</h2><div class="profile-data-row"><span>Felhasználónév</span><strong id="profileUsername">—</strong></div><div class="profile-data-row"><span>Kedvenc csapat</span><strong id="profileTeam">—</strong></div><div class="profile-data-row"><span>Kedvenc pilóta</span><strong id="profileDriver">—</strong></div><p class="subtle">A profil neve, csapata és kedvenc pilótája a Beállításokban módosítható.</p></section><section class="panel profile-subpanel"><h2>Jelvényeim</h2><div class="profile-badge-list" id="profileBadges"><span class="profile-badge">🏁 Újonc</span><span class="profile-badge muted-badge">🏆 Első dobogó · később</span><span class="profile-badge muted-badge">🎯 Telitalálat · később</span></div><p class="subtle">A jelvények fokozatosan, ellenőrzött játékadatok alapján aktiválhatók.</p></section></div>
+</section>
+<section id="statsPage" class="apex-stats-page hidden">
+  <div class="stats-hero">
+    <div class="stats-hero-copy"><span class="stats-eyebrow">APEX PERFORMANCE CENTER · 2026</span><h1>Szezonstatisztikák</h1><p>Valós pontok, futameredmények és játékos-összehasonlítások a Firestore-ból.</p><div class="stats-live-note"><i></i><span id="statsStatus">Statisztikák betöltése…</span></div></div>
+    <div class="stats-hero-art" aria-hidden="true"><span>APEX</span></div>
+    <button class="secondary stats-refresh" id="refreshStatsButton">↻ Frissítés</button>
+  </div>
+ 
+ <div class="stats-group-filter panel" id="statsGroupFilter">
+  <label for="statsGroupSelect">Statisztika nézete</label>
+  <select id="statsGroupSelect" class="stats-control">
+    <option value="personal">Saját statisztikám</option>
+    <option value="all">Összes csoportom</option>
+  </select>
+  <p id="statsGroupHint">
+    Válaszd ki, melyik csoport eredményeit szeretnéd látni.
+  </p>
+</div>
+ 
+  <div class="stats-section-tabs" id="statsSectionTabs" role="tablist" aria-label="Statisztikai nézetek"><button type="button" class="active" data-stats-tab="overview" role="tab" aria-selected="true">Áttekintés</button><button type="button" data-stats-tab="events" role="tab" aria-selected="false">Futamonként</button><button type="button" data-stats-tab="categories" role="tab" aria-selected="false">Kategóriák</button><button type="button" data-stats-tab="players" role="tab" aria-selected="false">Játékosok</button><button type="button" data-stats-tab="compare" role="tab" aria-selected="false">Összehasonlítás</button></div>
+  <div id="statsDetailView" class="stats-detail-view hidden"></div>
+  <div id="statsOverviewCards" class="stats-kpi-grid"></div>
+  <div class="stats-main-grid">
+    <section class="panel stats-panel stats-trend-panel"><div class="stats-panel-heading"><div><span class="stats-eyebrow">SZEZON ALAKULÁSA</span><h2>Pontok eseményenként</h2></div><span class="stats-legend"><i></i>Összes játékos</span></div><div id="pointsChart" class="stats-event-chart"></div><p class="stats-footnote">Az oszlopok az adatbázisban szereplő pontozott események összpontját mutatják.</p></section>
+    <section class="panel stats-panel"><div class="stats-panel-heading"><div><span class="stats-eyebrow">PONTOZÁSI PROFIL</span><h2>Pontforrások</h2></div></div><div id="statsCategories" class="stats-category-list"></div></section>
+  </div>
+  <div class="stats-lower-grid">
+    <section class="panel stats-panel"><div class="stats-panel-heading"><div><span class="stats-eyebrow">RANGLISTA</span><h2>Játékosok teljesítménye</h2></div></div><div id="statsCards" class="stats-player-list"></div></section>
+    <section class="panel stats-panel"><div class="stats-panel-heading"><div><span class="stats-eyebrow">KIEMELKEDŐ ESEMÉNYEK</span><h2>Legjobb futamok</h2></div></div><div id="statsBestEvents" class="stats-best-events"></div></section>
+  </div>
+</section>
 
-      $("teamThemeButton").classList.toggle("active", themeMode === "team");
-      $("standardThemeButton").classList.toggle("active", themeMode === "standard");
-
-      document.querySelector('meta[name="theme-color"]').content = accent;
-      renderTeams();
-    }
-
-    function renderTeams() {
-      teamGrid.replaceChildren();
-
-      TEAMS.forEach(team => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "team-option" + (team.id === selectedTeam ? " active" : "");
-        button.style.setProperty("--team-color", team.color);
-        button.setAttribute("aria-pressed", String(team.id === selectedTeam));
-
-        const swatch = document.createElement("span");
-        swatch.className = "team-swatch";
-
-        const labels = document.createElement("span");
-        labels.style.minWidth = "0";
-
-        const name = document.createElement("span");
-        name.className = "team-name";
-        name.style.display = "block";
-        name.textContent = team.name;
-
-        const sub = document.createElement("span");
-        sub.className = "team-sub";
-        sub.style.display = "block";
-        sub.textContent = team.sub;
-
-        labels.append(name, sub);
-        button.append(swatch, labels);
-        button.addEventListener("click", () => {
-          selectedTeam = team.id;
-          applyTheme();
-          setStatus(profileStatus, "Csapat kiválasztva. Mentsd el a beállításokat!");
-        });
-        teamGrid.append(button);
-      });
-    }
-
-    async function loadLocalProfile(user) {
-  const key = "apex-f1-profile-" + user.uid;
-
-  try {
-    const profileRef = doc(db, "users", user.uid);
-    const profileSnap = await getDoc(profileRef);
-
-    let saved = {};
-
-    if (profileSnap.exists()) {
-      saved = profileSnap.data();
-    } else {
-      try {
-        saved = JSON.parse(localStorage.getItem(key) || "{}") || {};
-      } catch {
-        saved = {};
-      }
-    }
-
-    // Régi profiloknál először a username-t használjuk,
-    // és csak utána a korábbi displayName mezőt.
-    const username =
-      saved.username || saved.displayName || user.displayName || "";
-
-    $("username").value = username;
-    $("profileName").textContent = username || "Versenyző";
-    $("profileEmail").textContent = user.email || "";
-
-    selectedTeam = TEAMS.some(team => team.id === saved.team)
-      ? saved.team
-      : "ferrari";
-
-    themeMode = saved.themeMode === "standard"
-      ? "standard"
-      : "team";
-
-    // Egységesítjük a felhőben tárolt profilt.
-    await setDoc(profileRef, {
-      username,
-      team: selectedTeam,
-      themeMode,
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
-
-    applyTheme();
-    setStatus(profileStatus, "Profil betöltve a felhőből.");
-  } catch (error) {
-    console.error("Profilbetöltési hiba:", error);
-    setStatus(
-      profileStatus,
-      "Nem sikerült betölteni a profilt: " + error.message,
-      true
-    );
-  }
-}
-
- async function saveLocalProfile() {
-  if (!currentUser) return;
-
-  const username = $("username").value.trim();
-
-  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-    setStatus(
-      profileStatus,
-      "A felhasználónév 3–20 karakter legyen: betűk, számok, aláhúzás.",
-      true
-    );
-    $("username").focus();
-    return;
-  }
-
-  const saveButton = $("saveProfileButton");
-  saveButton.disabled = true;
-  setStatus(profileStatus, "Profil mentése a felhőbe…");
-
-  const data = {
-    username,
-    team: selectedTeam,
-    themeMode,
-    updatedAt: new Date().toISOString()
-  };
-
-  try {
-    await setDoc(
-      doc(db, "users", currentUser.uid),
-      data,
-      { merge: true }
-    );
-
-    localStorage.setItem(
-      "apex-f1-profile-" + currentUser.uid,
-      JSON.stringify(data)
-    );
-
-    $("profileName").textContent = username;
-
-    setStatus(profileStatus, "Beállítások elmentve a felhőbe.");
-  } catch (error) {
-    console.error("Profilmentési hiba:", error);
-    setStatus(
-      profileStatus,
-      "Nem sikerült menteni: " + error.message,
-      true
-    );
-  } finally {
-    saveButton.disabled = false;
-  }
-}
-
-    loginButton.addEventListener("click", async () => {
-      loginButton.disabled = true;
-      setStatus(loginStatus, "Kapcsolódás a Google-fiókhoz…");
-
-      try {
-        await setPersistence(auth, browserLocalPersistence);
-        await signInWithPopup(auth, provider);
-      } catch (error) {
-        const messages = {
-          "auth/popup-closed-by-user": "A bejelentkezési ablak bezárult. Próbáld újra!",
-          "auth/popup-blocked": "A böngésző blokkolta a felugró ablakot. Engedélyezd, majd próbáld újra!",
-          "auth/unauthorized-domain": "Ez a domain nincs engedélyezve a Firebase Authentication beállításaiban.",
-          "auth/network-request-failed": "Hálózati hiba. Ellenőrizd az internetkapcsolatot!"
-        };
-        setStatus(loginStatus, messages[error.code] || ("Sikertelen belépés: " + error.message), true);
-      } finally {
-        loginButton.disabled = false;
-      }
-    });
-
-    $("logoutButton").addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-      } catch (error) {
-        setStatus(profileStatus, "Hiba kijelentkezéskor: " + error.message, true);
-      }
-    });
-
-    $("teamThemeButton").addEventListener("click", () => {
-      themeMode = "team";
-      applyTheme();
-      setStatus(profileStatus, "A csapat színei aktívak. Mentsd el a beállításokat!");
-    });
-
-    $("standardThemeButton").addEventListener("click", () => {
-      themeMode = "standard";
-      applyTheme();
-      setStatus(profileStatus, "A standard piros téma aktív. Mentsd el a beállításokat!");
-    });
-
-    $("saveProfileButton").addEventListener("click", saveLocalProfile);
-
-   onAuthStateChanged(auth, async user => {
-  currentUser = user;
-
-  if (!user) {
-    loginCard.classList.remove("hidden");
-    profileCard.classList.add("hidden");
-    $("headerAvatar").classList.add("hidden");
-    setStatus(loginStatus, "Biztonságos bejelentkezés Google-fiókkal.");
-    return;
-  }
-
-  loginCard.classList.add("hidden");
-  profileCard.classList.remove("hidden");
-
-  $("profileEmail").textContent = user.email || "";
-
-  const avatar = $("profileAvatar");
-  const headerAvatar = $("headerAvatar");
-
-  if (user.photoURL) {
-    avatar.src = user.photoURL;
-    headerAvatar.src = user.photoURL;
-    headerAvatar.classList.remove("hidden");
-  } else {
-    avatar.removeAttribute("src");
-    headerAvatar.classList.add("hidden");
-  }
-
-  await loadLocalProfile(user);
-  setStatus(loginStatus, "Sikeres bejelentkezés.");
-});
-
-    applyTheme();
+     <footer class="footer">
+      <span>
+       APEX / F1 TIPP 2026
+      </span>
+      <span>
+       BUILT FOR THE GRID
+      </span>
+      <span>
+       Unofficial fan project
+      </span>
+     </footer>
+    </main>
+   </div>
+  </div>
+  <div class="login-overlay hidden" id="loginOverlay">
+   <div class="login-box" role="dialog" aria-modal="true" aria-labelledby="authModeTitle">
+    <div class="brand-logo"><span class="brand-mark">▰</span> APEX</div>
+    <h2 id="authModeTitle">Belépés a tippjátékba</h2>
+    <p id="authModeDescription">Lépj be Google-fiókkal vagy e-mail-címmel.</p>
+    <button class="google-auth-button" id="loginButton" type="button"><span class="google-g" aria-hidden="true">G</span> Folytatás Google-fiókkal</button>
+    <div class="auth-divider"><span>VAGY</span></div>
+    <form id="emailAuthForm">
+     <input type="hidden" id="authMode" value="login">
+     <label for="authEmail">E-mail-cím</label>
+     <input id="authEmail" type="email" autocomplete="email" placeholder="pelda@email.com" required>
+     <label for="authPassword">Jelszó</label>
+     <input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Legalább 8 karakter" required>
+     <small id="passwordHint"></small>
+     <button class="primary" id="emailAuthSubmit" type="submit">Bejelentkezés</button>
+    </form>
+    <button class="auth-text-button" id="passwordResetButton" type="button">Elfelejtetted a jelszavad?</button>
+    <button class="auth-text-button" id="authModeToggle" type="button">Még nincs fiókod? Regisztráció</button>
+    <button class="secondary" id="loginCancel" type="button">Mégse</button>
+    <p id="loginStatus" role="status" aria-live="polite"></p>
+   </div>
+  </div>
+  <div class="toast hidden" id="toast" role="status"></div>
+  <div id="appUpdateBanner" class="app-update-banner hidden" role="status"><span>Új APEX-verzió érhető el.</span><button id="applyAppUpdate" type="button">Frissítés most</button></div>
+  <script src="./app.js?v=20261208-auth01" type="module">
   </script>
-</body>
+ </body>
 </html>
