@@ -20,7 +20,11 @@
 - A módosítás nem változtat Firebase-konfigurációt, Firestore-adatot vagy meglévő felhasználói rekordot.
 
 
+## Google Authentication domain update (2026-12-08)
 
-## Firebase Authentication domain
+The web app Firebase config now uses `f1-tipp-2027-teszt.web.app` as `authDomain` instead of `f1-tipp-2027-teszt.firebaseapp.com`. Before deploying, verify the following in Google Cloud Console > APIs & Services > Credentials > the OAuth 2.0 Web client used by Firebase Authentication:
 
-The Firebase Auth domain is `f1-tipp-2027-teszt.firebaseapp.com`, the project's default Firebase Authentication handler domain. The `web.app` hostname is a Hosting domain and must not be substituted as `authDomain` without a separately configured and verified custom auth domain.
+- Authorized JavaScript origin: `https://f1-tipp-2027-teszt.web.app`
+- Authorized redirect URI: `https://f1-tipp-2027-teszt.web.app/__/auth/handler`
+
+Keep the existing Firebase authorized domain `f1-tipp-2027-teszt.web.app` (already shown in the project's Authentication > Settings > Authorized domains). Do not remove the old `firebaseapp.com` domain or change the Firebase project. After deployment, test Google sign-in on desktop and mobile. This source change alone does not prove that the alternate handler is reachable; verify the endpoint and OAuth redirect configuration before treating sign-in as fixed.
