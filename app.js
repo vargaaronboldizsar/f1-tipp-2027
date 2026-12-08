@@ -20,7 +20,7 @@ import { buildLeaderboard, getPlayerSeasonStats } from './scoring.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyC-QBlvnLLWjajTbu02zINRYT-b-mnKH-I",
-  authDomain: "f1-tipp-2027-teszt.web.app",
+  authDomain: "f1-tipp-2027-teszt.firebaseapp.com",
   projectId: "f1-tipp-2027-teszt",
   storageBucket: "f1-tipp-2027-teszt.firebasestorage.app",
   messagingSenderId: "933738803255",
